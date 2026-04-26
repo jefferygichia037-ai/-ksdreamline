@@ -52,13 +52,6 @@ export function Navbar() {
 
         <div className="flex items-center gap-6">
           <div className="hidden md:flex gap-6 text-sm uppercase tracking-[0.15em]">
-            <a
-              href="#journal"
-              onClick={handleScroll("journal")}
-              className="hover:opacity-70 transition-opacity"
-            >
-              Journal
-            </a>
           </div>
           <button className="p-2 hover:opacity-70 transition-opacity" aria-label="Account">
             <User className="w-5 h-5" />
