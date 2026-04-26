@@ -4,7 +4,7 @@ export function BrandStory() {
   const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
 
   return (
-    <section className="py-0 bg-card overflow-hidden">
+    <section id="story" className="py-0 bg-card overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-2">
         <motion.div 
           initial={{ opacity: 0, x: -50 }}

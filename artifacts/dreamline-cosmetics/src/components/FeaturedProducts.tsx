@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Heart, Plus, Search, Filter, Star } from "lucide-react";
 import productsData from "@/data-products.json";
+import { useCart } from "@/lib/cart";
+import { formatKES } from "@/lib/business";
 
 type Product = {
   name: string;
@@ -44,6 +46,8 @@ export function FeaturedProducts() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("featured");
   const [visible, setVisible] = useState(24);
+  const [justAdded, setJustAdded] = useState<number | null>(null);
+  const { add } = useCart();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -69,9 +73,19 @@ export function FeaturedProducts() {
 
   const shown = filtered.slice(0, visible);
 
+  const handleAdd = (p: Product & { _i: number }) => {
+    add({
+      productId: p._i,
+      name: p.name,
+      price: p.price,
+      image: imageForIndex(p._i),
+    });
+    setJustAdded(p._i);
+    setTimeout(() => setJustAdded(null), 800);
+  };
+
   return (
     <section id="shop" className="bg-background">
-      {/* Page header strip */}
       <div className="border-y border-border/60 bg-muted/40">
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 py-6 text-center">
           <h2 className="text-xs md:text-sm tracking-[0.4em] uppercase text-foreground/80">
@@ -80,7 +94,6 @@ export function FeaturedProducts() {
         </div>
       </div>
 
-      {/* Toolbar */}
       <div className="max-w-[1400px] mx-auto px-6 md:px-12 pt-8">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center gap-4 text-xs uppercase tracking-[0.2em] text-muted-foreground">
@@ -119,7 +132,6 @@ export function FeaturedProducts() {
         </div>
       </div>
 
-      {/* Grid */}
       <div className="max-w-[1400px] mx-auto px-6 md:px-12 py-10">
         {shown.length === 0 ? (
           <div className="py-32 text-center text-muted-foreground">
@@ -132,6 +144,7 @@ export function FeaturedProducts() {
               const b = badge(p, i);
               const r = rating(i);
               const rc = reviewCount(i);
+              const added = justAdded === i;
               return (
                 <motion.div
                   key={`${p.name}-${i}`}
@@ -178,9 +191,17 @@ export function FeaturedProducts() {
                     <button
                       type="button"
                       aria-label={`Add ${p.name} to bag`}
-                      className="absolute bottom-3 right-3 z-10 w-10 h-10 rounded-full bg-foreground text-background flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-primary"
+                      onClick={() => handleAdd(p)}
+                      className={`absolute bottom-3 right-3 z-10 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
+                        added
+                          ? "bg-primary text-primary-foreground opacity-100 translate-y-0"
+                          : "bg-foreground text-background opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 hover:bg-primary"
+                      }`}
                     >
-                      <Plus className="w-4 h-4" strokeWidth={2} />
+                      <Plus
+                        className={`w-4 h-4 transition-transform duration-300 ${added ? "rotate-45" : ""}`}
+                        strokeWidth={2}
+                      />
                     </button>
                   </div>
 
@@ -188,11 +209,8 @@ export function FeaturedProducts() {
                     <h3 className="text-[11px] md:text-xs font-medium tracking-[0.18em] uppercase text-foreground leading-snug min-h-[2.5rem] flex items-center justify-center px-2">
                       {p.name}
                     </h3>
-                    <p className="mt-3 text-sm text-primary">
-                      <span className="font-medium">
-                        {p.price.toLocaleString()}.00
-                      </span>{" "}
-                      <span className="text-xs">د.إ AED</span>
+                    <p className="mt-3 text-sm text-primary font-medium">
+                      {formatKES(p.price)}
                     </p>
                     <div className="mt-2 flex items-center justify-center gap-1.5">
                       <div className="flex">
