@@ -1,0 +1,32 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "lnsFDglqjqrq_Hpk1C9gv"
+uri = "file://artifacts/dreamline-cosmetics/public/images/product-serum.png"
+type = "image"
+title = "Luminous Glow Serum product shot"
+
+[[generated]]
+id = "8kQVA23-AWwpG7KdYmUPo"
+uri = "file://artifacts/dreamline-cosmetics/public/images/product-lipstick.png"
+type = "image"
+title = "Velvet Lip Tint product shot"
+
+[[generated]]
+id = "zd8kUhrVM5XkpJcs6Hofi"
+uri = "file://artifacts/dreamline-cosmetics/public/images/product-oil.png"
+type = "image"
+title = "Midnight Recovery Oil product shot"
+
+[[generated]]
+id = "TfEKjv-VgTAp9Loww0IKD"
+uri = "file://artifacts/dreamline-cosmetics/public/images/brand-story.png"
+type = "image"
+title = "Brand story editorial close-up"
+
+[[generated]]
+id = "tIrAOLWFLDqPdL2o8pwlh"
+uri = "file://artifacts/dreamline-cosmetics/public/images/ritual-texture.png"
+type = "image"
+title = "Ritual cream texture shot"

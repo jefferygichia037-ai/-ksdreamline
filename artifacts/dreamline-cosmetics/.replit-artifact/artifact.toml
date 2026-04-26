@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Dreamline Cosmetics"
+version = "1.0.0"
+id = "artifacts/dreamline-cosmetics"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25082
+
+[services.development]
+run = "pnpm --filter @workspace/dreamline-cosmetics run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dreamline-cosmetics", "run", "build" ]
+publicDir = "artifacts/dreamline-cosmetics/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25082"
+BASE_PATH = "/"
