@@ -51,9 +51,9 @@ export function Ritual() {
               className="relative aspect-square md:aspect-[4/3] overflow-hidden"
             >
               <img 
-                src={`${baseUrl}/images/ritual-texture.png`} 
+                src={`${baseUrl}/images/hhh.jpeg`} 
                 alt="Cream texture" 
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover ml-[10px] mr-[10px] mt-[10px] mb-[10px] pl-[5px] pr-[5px] pt-[5px] pb-[5px] rounded-tl-[10px] rounded-tr-[10px] rounded-br-[10px] rounded-bl-[10px] border-l-[10px] border-t-[10px] border-r-[10px] border-b-[10px] border-t-[#327775] border-r-[#327775] border-b-[#327775] border-l-[#327775]"
               />
             </motion.div>
             
