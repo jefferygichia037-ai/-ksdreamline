@@ -48,9 +48,7 @@ export function Navbar() {
           </div>
         </div>
 
-        <Link href="/" className="text-2xl font-serif tracking-widest uppercase">
-          Dreamline
-        </Link>
+        <Link href="/" className="font-serif tracking-widest uppercase font-semibold text-[35px]">ksdreamline</Link>
 
         <div className="flex items-center gap-6">
           <div className="hidden md:flex gap-6 text-sm uppercase tracking-[0.15em]">
