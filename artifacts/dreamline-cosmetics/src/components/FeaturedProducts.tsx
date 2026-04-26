@@ -1,92 +1,234 @@
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { Heart, Plus, Search, Filter, Star } from "lucide-react";
+import productsData from "@/data-products.json";
 
-const PRODUCTS = [
-  {
-    id: 1,
-    name: "Luminous Glow Serum",
-    subtitle: "Radiance elixir",
-    price: "$120",
-    image: "images/product-serum.png",
-  },
-  {
-    id: 2,
-    name: "Velvet Lip Tint",
-    subtitle: "Terracotta warmth",
-    price: "$45",
-    image: "images/product-lipstick.png",
-  },
-  {
-    id: 3,
-    name: "Midnight Recovery",
-    subtitle: "Deep repair oil",
-    price: "$145",
-    image: "images/product-oil.png",
-  }
+type Product = {
+  name: string;
+  pcs: number;
+  price: number;
+};
+
+const PRODUCTS = productsData as Product[];
+const TOTAL_IMAGES = 48;
+
+function imageForIndex(i: number) {
+  return `products/product_${(i % TOTAL_IMAGES) + 1}.png`;
+}
+
+function rating(i: number) {
+  const r = 4 + ((i * 37) % 10) / 10;
+  return Math.min(5, Math.round(r * 10) / 10);
+}
+
+function reviewCount(i: number) {
+  return 12 + ((i * 53) % 240);
+}
+
+function badge(p: Product, i: number): { label: string; tone: "sale" | "out" | "new" } | null {
+  if (p.pcs <= 1) return { label: "LOW STOCK", tone: "out" };
+  if (i % 9 === 0) return { label: "ON SALE", tone: "sale" };
+  if (i % 11 === 0) return { label: "NEW", tone: "new" };
+  return null;
+}
+
+const SORT_OPTIONS = [
+  { value: "featured", label: "Featured" },
+  { value: "price-asc", label: "Price, low to high" },
+  { value: "price-desc", label: "Price, high to low" },
+  { value: "name", label: "Name A–Z" },
 ];
 
 export function FeaturedProducts() {
   const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("featured");
+  const [visible, setVisible] = useState(24);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    let list = PRODUCTS.map((p, i) => ({ ...p, _i: i }));
+    if (q) {
+      list = list.filter((p) => p.name.toLowerCase().includes(q));
+    }
+    switch (sort) {
+      case "price-asc":
+        list = [...list].sort((a, b) => a.price - b.price);
+        break;
+      case "price-desc":
+        list = [...list].sort((a, b) => b.price - a.price);
+        break;
+      case "name":
+        list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+        break;
+      default:
+        break;
+    }
+    return list;
+  }, [query, sort]);
+
+  const shown = filtered.slice(0, visible);
 
   return (
-    <section className="py-32 px-6 md:px-12 bg-background">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8 }}
-            className="max-w-xl"
-          >
-            <h2 className="text-4xl md:text-5xl font-serif text-foreground mb-6">The Essentials</h2>
-            <p className="text-muted-foreground font-light text-lg">
-              Curated formulas that transform your daily routine into a sensual ritual. High-performance ingredients wrapped in luxurious textures.
-            </p>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            <Button variant="outline" className="rounded-none border-foreground text-foreground px-8 py-6 uppercase tracking-widest text-xs hover:bg-foreground hover:text-background transition-colors">
-              Shop All
-            </Button>
-          </motion.div>
+    <section id="shop" className="bg-background">
+      {/* Page header strip */}
+      <div className="border-y border-border/60 bg-muted/40">
+        <div className="max-w-[1400px] mx-auto px-6 md:px-12 py-6 text-center">
+          <h2 className="text-xs md:text-sm tracking-[0.4em] uppercase text-foreground/80">
+            Products
+          </h2>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {PRODUCTS.map((product, i) => (
-            <motion.div
-              key={product.id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8, delay: i * 0.2 }}
-              className="group cursor-pointer"
-            >
-              <div className="relative aspect-[3/4] overflow-hidden bg-muted mb-6">
-                <img 
-                  src={`${baseUrl}/${product.image}`} 
-                  alt={product.name}
-                  className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500" />
-                <div className="absolute bottom-0 left-0 w-full p-6 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 flex justify-center">
-                  <Button className="bg-white text-black hover:bg-white/90 rounded-none w-full max-w-[200px]">
-                    Add to Bag — {product.price}
-                  </Button>
-                </div>
-              </div>
-              <div className="text-center">
-                <h3 className="text-xl font-serif text-foreground mb-1">{product.name}</h3>
-                <p className="text-sm text-muted-foreground mb-2">{product.subtitle}</p>
-                <p className="text-sm font-medium">{product.price}</p>
-              </div>
-            </motion.div>
-          ))}
+      {/* Toolbar */}
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12 pt-8">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-center gap-4 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <span className="text-primary font-medium">
+              {filtered.length} Products
+            </span>
+          </div>
+          <div className="flex items-center gap-3 w-full md:w-auto">
+            <div className="relative flex-1 md:w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setVisible(24);
+                }}
+                placeholder="Search products"
+                className="w-full pl-10 pr-3 py-2.5 bg-transparent border border-border text-sm placeholder:text-muted-foreground focus:outline-none focus:border-foreground transition-colors rounded-none"
+              />
+            </div>
+            <div className="relative">
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                className="appearance-none pl-4 pr-10 py-2.5 bg-transparent border border-border text-xs uppercase tracking-[0.2em] text-foreground focus:outline-none focus:border-foreground rounded-none cursor-pointer"
+              >
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    Sort: {o.label}
+                  </option>
+                ))}
+              </select>
+              <Filter className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            </div>
+          </div>
         </div>
+      </div>
+
+      {/* Grid */}
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12 py-10">
+        {shown.length === 0 ? (
+          <div className="py-32 text-center text-muted-foreground">
+            No products match "{query}".
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12">
+            {shown.map((p, idx) => {
+              const i = p._i;
+              const b = badge(p, i);
+              const r = rating(i);
+              const rc = reviewCount(i);
+              return (
+                <motion.div
+                  key={`${p.name}-${i}`}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.6, delay: (idx % 8) * 0.04 }}
+                  className="group flex flex-col"
+                >
+                  <div className="relative aspect-[4/5] bg-muted/60 overflow-hidden">
+                    {b && (
+                      <div
+                        className={`absolute top-3 left-3 z-10 w-14 h-14 rounded-full flex items-center justify-center text-[10px] font-medium tracking-wider uppercase text-white text-center leading-tight ${
+                          b.tone === "sale"
+                            ? "bg-primary"
+                            : b.tone === "out"
+                              ? "bg-foreground/80"
+                              : "bg-accent text-accent-foreground"
+                        }`}
+                      >
+                        {b.label.split(" ").map((w) => (
+                          <span key={w} className="block">
+                            {w}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      aria-label="Add to wishlist"
+                      className="absolute top-3 right-3 z-10 w-9 h-9 flex items-center justify-center text-foreground/70 hover:text-primary transition-colors"
+                    >
+                      <Heart className="w-5 h-5" strokeWidth={1.5} />
+                    </button>
+
+                    <img
+                      src={`${baseUrl}/${imageForIndex(i)}`}
+                      alt={p.name}
+                      loading="lazy"
+                      className="absolute inset-0 w-full h-full object-contain p-6 transition-transform duration-700 group-hover:scale-105"
+                    />
+
+                    <button
+                      type="button"
+                      aria-label={`Add ${p.name} to bag`}
+                      className="absolute bottom-3 right-3 z-10 w-10 h-10 rounded-full bg-foreground text-background flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-primary"
+                    >
+                      <Plus className="w-4 h-4" strokeWidth={2} />
+                    </button>
+                  </div>
+
+                  <div className="pt-5 text-center">
+                    <h3 className="text-[11px] md:text-xs font-medium tracking-[0.18em] uppercase text-foreground leading-snug min-h-[2.5rem] flex items-center justify-center px-2">
+                      {p.name}
+                    </h3>
+                    <p className="mt-3 text-sm text-primary">
+                      <span className="font-medium">
+                        {p.price.toLocaleString()}.00
+                      </span>{" "}
+                      <span className="text-xs">د.إ AED</span>
+                    </p>
+                    <div className="mt-2 flex items-center justify-center gap-1.5">
+                      <div className="flex">
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <Star
+                            key={s}
+                            className={`w-3 h-3 ${
+                              s <= Math.round(r)
+                                ? "fill-primary text-primary"
+                                : "text-border"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[11px] text-muted-foreground">
+                        ({rc})
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+
+        {visible < filtered.length && (
+          <div className="mt-16 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setVisible((v) => v + 24)}
+              className="px-10 py-4 border border-foreground text-foreground text-xs uppercase tracking-[0.3em] hover:bg-foreground hover:text-background transition-colors rounded-none"
+            >
+              Load more
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );
