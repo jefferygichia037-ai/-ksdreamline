@@ -32,7 +32,7 @@ Path: `artifacts/dreamline-cosmetics` (react-vite, served at `/`).
 
 - Brand: luxury Kenyan beauty store. Hero: "Glow the Dreamline Standard" with 4 looping background videos.
 - Currency: KES.
-- Contact: WhatsApp 0748750338 (intl: 254748750338), IG @ksdreamline, location: Muindi Mbingu Street, opposite City Market, Shop No. E6, Nairobi.
+- Contact: WhatsApp 0748750338 (intl: 254748750338), IG @ks_dreamline, location: Muindi Mbingu Street, opposite City Market, Shop No. E6, Nairobi.
 - Cart state: localStorage key `dreamline-cart-v1`, exposed via `src/lib/cart.tsx` (`CartProvider`, `useCart`).
 - Checkout page: `/checkout` — collects contact, delivery zone, address, payment method (M-Pesa STK push / WhatsApp), then POSTs to `/api/orders`.
 - WhatsApp confirmation: every order returns a `wa.me` URL with the full order prefilled; floating green WhatsApp button always visible.

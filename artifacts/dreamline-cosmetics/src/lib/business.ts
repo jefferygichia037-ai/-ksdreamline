@@ -3,8 +3,8 @@ export const BUSINESS = {
   whatsappNumber: "254748750338",
   whatsappDisplay: "+254 748 750 338",
   phoneDisplay: "0748 750 338",
-  instagram: "@ksdreamline",
-  instagramUrl: "https://instagram.com/ksdreamline",
+  instagram: "@ks_dreamline",
+  instagramUrl: "https://instagram.com/ks_dreamline",
   address: {
     line1: "Muindi Mbingu Street, Opposite City Market",
     line2: "Shop No. E6",
