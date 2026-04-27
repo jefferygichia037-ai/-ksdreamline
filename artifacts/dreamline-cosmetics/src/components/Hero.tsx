@@ -44,9 +44,7 @@ export function Hero() {
           />
         ))}
       </div>
-
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black/60 z-10" />
-
       <div className="relative z-20 h-full flex flex-col items-center justify-center text-center px-4">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -57,10 +55,7 @@ export function Hero() {
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif text-white tracking-wide mb-6 leading-[1.05]">
             Glow the Dreamline Standard
           </h1>
-          <p className="text-lg md:text-xl text-white/90 font-light mb-10 max-w-2xl mx-auto">
-            A ritual of luminous beauty. Crafted with rare botanicals and the
-            essence of golden hour.
-          </p>
+          <p className="text-lg md:text-xl text-white/90 font-light mb-10 max-w-2xl mx-auto">A standard of luminous beauty, where beauty meets intelligence. Crafted with rare botanicals and the essence of golden hour.</p>
           <Button
             size="lg"
             onClick={scrollToShop}
@@ -70,7 +65,6 @@ export function Hero() {
           </Button>
         </motion.div>
       </div>
-
       <motion.div
         className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center"
         initial={{ opacity: 0 }}
