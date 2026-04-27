@@ -87,6 +87,58 @@ export type CreateOrderResponse = {
 
 export type GetOrderResponse = { order: ApiOrder; whatsappUrl: string };
 
+export type InvestorMetrics = {
+  revenue: number;
+  grossMerchandise: number;
+  orders: number;
+  paidOrders: number;
+  activeUsers: number;
+  repeatCustomers: number;
+  avgOrderValue: number;
+  retentionRate: number;
+  weekOverWeekGrowth: number;
+  growthScore: number;
+  currency: string;
+};
+
+export type StoryResponse = {
+  stage: "EARLY" | "VALIDATED" | "SCALING";
+  insight: string;
+  positioning: string;
+  metrics: InvestorMetrics;
+};
+
+export type PitchResponse = {
+  company: string;
+  tagline: string;
+  founded: number;
+  location: string;
+  contact: { whatsapp: string; instagram: string; paybill: string; account: string };
+  problem: string;
+  solution: string;
+  why_now: string;
+  market: string;
+  business_model: string;
+  traction: {
+    revenue: number;
+    grossMerchandise: number;
+    orders: number;
+    paidOrders: number;
+    activeUsers: number;
+    retentionRate: number;
+    avgOrderValue: number;
+    weekOverWeekGrowth: number;
+    growthScore: number;
+  };
+  bestSellers: { name: string; units: number; revenue: number }[];
+  scalability: string;
+  ask: string;
+};
+
+function adminHeaders(token: string | null): HeadersInit | undefined {
+  return token ? { Authorization: `Bearer ${token}` } : undefined;
+}
+
 export const api = {
   getDeliveryZones: () =>
     request<{ zones: DeliveryZone[] }>("/delivery-zones"),
@@ -98,4 +150,10 @@ export const api = {
     paymentPhone?: string;
   }) => request<CreateOrderResponse>("/orders", { method: "POST", json: input }),
   getOrder: (id: string) => request<GetOrderResponse>(`/orders/${id}`),
+  getInvestorMetrics: (token: string | null) =>
+    request<InvestorMetrics>("/admin/investor-metrics", { headers: adminHeaders(token) }),
+  getStory: (token: string | null) =>
+    request<StoryResponse>("/admin/story", { headers: adminHeaders(token) }),
+  getPitch: (token: string | null) =>
+    request<PitchResponse>("/admin/pitch", { headers: adminHeaders(token) }),
 };

@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import CheckoutPage from "@/pages/checkout";
+import AdminPage from "@/pages/admin";
 
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
@@ -46,11 +47,22 @@ function CheckoutLayout() {
   );
 }
 
+function AdminLayout() {
+  return (
+    <div className="min-h-screen w-full bg-background">
+      <Navbar />
+      <AdminPage />
+      <Footer />
+    </div>
+  );
+}
+
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/checkout" component={CheckoutLayout} />
+      <Route path="/admin" component={AdminLayout} />
       <Route component={NotFound} />
     </Switch>
   );
