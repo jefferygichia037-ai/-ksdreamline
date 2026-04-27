@@ -11,7 +11,7 @@ export function Newsletter() {
         transition={{ duration: 0.8 }}
         className="max-w-2xl mx-auto"
       >
-        <h2 className="text-4xl md:text-5xl font-serif mb-6">Join the Ritual</h2>
+        <h2 className="text-4xl md:text-5xl font-serif mb-6">Step Into The Journey</h2>
         <p className="text-primary-foreground/80 mb-10 font-light text-lg">
           Subscribe to receive early access to new collections, exclusive editorial content, and beauty insights.
         </p>
