@@ -14,8 +14,23 @@ type Product = {
 const PRODUCTS = productsData as Product[];
 const TOTAL_IMAGES = 48;
 
+const IMAGE_OVERRIDES: Record<number, string> = {
+  52: "products/medicube_zero_pore_serum.jpg",
+  53: "products/anua_70_peach_niacin_serum.jpg",
+  54: "products/anua_10_azelaic_serum.jpg",
+  55: "products/anua_10_niacinamide_serum.jpg",
+  56: "products/anua_100_pdrn_capsule_serum.jpg",
+  57: "products/medicube_zero_pore_one_day.jpg",
+  59: "products/nine_less_1pct_kojic_acid_serum.jpg",
+  60: "products/reedle_shot_lifting_serum.jpg",
+  61: "products/boj_glow_deep_serum.jpg",
+  62: "products/boj_glow_serum.jpg",
+  63: "products/eqqual_berry_plumping_serum.jpg",
+  64: "products/eqqual_berry_plumping_serum.jpg",
+};
+
 function imageForIndex(i: number) {
-  return `products/product_${(i % TOTAL_IMAGES) + 1}.png`;
+  return IMAGE_OVERRIDES[i] ?? `products/product_${(i % TOTAL_IMAGES) + 1}.png`;
 }
 
 function rating(i: number) {
