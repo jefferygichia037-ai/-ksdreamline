@@ -5,6 +5,8 @@ export const BUSINESS = {
   phoneDisplay: "0748 750 338",
   instagram: "@ks_dreamline",
   instagramUrl: "https://instagram.com/ks_dreamline",
+  tiktok: "@bestskincareinkenya",
+  tiktokUrl: "https://www.tiktok.com/@bestskincareinkenya",
   address: {
     line1: "Muindi Mbingu Street, Opposite City Market",
     line2: "Shop No. E6",

@@ -6,6 +6,7 @@ import {
   type OrderStatus,
 } from "../lib/store";
 import { logger } from "../lib/logger";
+import { emitOrderEvent } from "../lib/events";
 
 const router: IRouter = Router();
 
@@ -53,7 +54,7 @@ router.post("/mpesa/callback", (req, res) => {
 
   const status: OrderStatus = cb.ResultCode === 0 ? "paid" : "failed";
 
-  updateOrder(order.id, {
+  const updated = updateOrder(order.id, {
     status,
     mpesa: {
       ...(order.mpesa || {}),
@@ -65,6 +66,14 @@ router.post("/mpesa/callback", (req, res) => {
       paidAt: transactionDate ? Date.now() : undefined,
     },
   });
+
+  if (updated) {
+    emitOrderEvent({
+      type: status === "paid" ? "order.paid" : "order.updated",
+      order: updated,
+      at: Date.now(),
+    });
+  }
 
   res.json({ ResultCode: 0, ResultDesc: "Accepted" });
 });

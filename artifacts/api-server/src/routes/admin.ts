@@ -1,6 +1,7 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { listOrders } from "../lib/store";
 import { BUSINESS } from "../lib/business";
+import { bus, type OrderEvent } from "../lib/events";
 
 const router: IRouter = Router();
 
@@ -11,7 +12,10 @@ function adminGuard(req: Request, res: Response, next: NextFunction): void {
     return;
   }
   const header = req.header("authorization") ?? req.header("x-admin-token") ?? "";
-  const token = header.replace(/^Bearer\s+/i, "").trim();
+  const headerToken = header.replace(/^Bearer\s+/i, "").trim();
+  const queryToken =
+    typeof req.query["token"] === "string" ? (req.query["token"] as string) : "";
+  const token = headerToken || queryToken;
   if (token !== expected) {
     res.status(401).json({ error: "Unauthorized" });
     return;
@@ -71,6 +75,42 @@ function computeMetrics() {
 
 router.get("/admin/investor-metrics", adminGuard, (_req, res) => {
   res.json(computeMetrics());
+});
+
+router.get("/admin/events", adminGuard, (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders?.();
+
+  res.write(
+    `event: hello\ndata: ${JSON.stringify({ at: Date.now(), metrics: computeMetrics() })}\n\n`,
+  );
+
+  const send = (ev: OrderEvent) => {
+    res.write(`event: ${ev.type}\ndata: ${JSON.stringify(ev)}\n\n`);
+    res.write(
+      `event: metrics\ndata: ${JSON.stringify(computeMetrics())}\n\n`,
+    );
+  };
+
+  const onOrder = (ev: OrderEvent) => send(ev);
+  bus.on("order", onOrder);
+
+  const ping = setInterval(() => {
+    res.write(`event: ping\ndata: ${Date.now()}\n\n`);
+  }, 25000);
+
+  req.on("close", () => {
+    clearInterval(ping);
+    bus.off("order", onOrder);
+    try {
+      res.end();
+    } catch {
+      // ignore
+    }
+  });
 });
 
 router.get("/admin/story", adminGuard, (_req, res) => {

@@ -56,3 +56,12 @@ Optional secrets — without them, orders still save and WhatsApp confirmation w
 - `MPESA_SHORTCODE` (default `400200`), `MPESA_ACCOUNT_NUMBER` (default `1139754`)
 - `MPESA_ENV` — set to `production` for live API, otherwise sandbox
 - `PUBLIC_BASE_URL` — overrides callback URL host (defaults to `REPLIT_DEV_DOMAIN`)
+
+## Auth, account, and live ops (Apr 2026)
+
+- User auth: `/api/auth/signup`, `/api/auth/login`, `/api/auth/me`, `/api/auth/orders` — in-memory user store with scrypt password hashing, HMAC bearer tokens (signed with `SESSION_SECRET`, 30-day expiry). Frontend AuthProvider in `src/lib/auth.tsx`, token in `localStorage` key `dreamline-auth-token-v1`.
+- Pages: `/login`, `/signup`, `/account` (shows user profile + their orders by email/phone match).
+- Navbar: hamburger opens a slide-out `SideMenu` (links to all sections + sign-in/account + WhatsApp/Instagram/TikTok/address). Account icon links to `/login` or `/account` depending on auth state.
+- Floating buttons: WhatsApp (bottom-6) and TikTok `@bestskincareinkenya` (bottom-24) stack on the right.
+- Live order feed: `GET /api/admin/events` is an SSE stream (`text/event-stream`) emitted by `lib/events.ts` (EventEmitter) on order create/update/paid. Admin page (`/admin`) subscribes via EventSource, shows a live status pill and a real-time activity ticker. When `ADMIN_TOKEN` is set, SSE accepts the token via `?token=` query param (EventSource can't set custom headers).
+- Checkout pre-fills name/email/phone from the logged-in user and sends the bearer token so the order can be matched to the account.

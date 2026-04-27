@@ -13,6 +13,8 @@ import {
   normalizePhone,
 } from "../lib/mpesa";
 import { buildWhatsAppUrl } from "../lib/whatsapp";
+import { getRequestUser } from "../lib/auth";
+import { emitOrderEvent } from "../lib/events";
 
 const router: IRouter = Router();
 
@@ -96,12 +98,17 @@ router.post("/orders", async (req, res) => {
     });
   }
 
+  const authUser = getRequestUser(req);
+
   // ---- Persist order
   const order = createOrder({
     customer: {
       name,
       phone,
-      email: body.customer?.email?.trim() || undefined,
+      email:
+        body.customer?.email?.trim() ||
+        authUser?.email ||
+        undefined,
     },
     delivery: {
       zoneId: zone.id,
@@ -153,6 +160,8 @@ router.post("/orders", async (req, res) => {
 
   const finalOrder = getOrder(order.id)!;
   const whatsappUrl = buildWhatsAppUrl(finalOrder);
+
+  emitOrderEvent({ type: "order.created", order: finalOrder, at: Date.now() });
 
   res.json({
     order: finalOrder,

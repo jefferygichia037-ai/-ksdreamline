@@ -3,9 +3,11 @@ import { Link } from "wouter";
 import { ArrowLeft, Download, RefreshCw, TrendingUp, Users, ShoppingBag, Wallet, Repeat, Activity } from "lucide-react";
 import {
   api,
+  adminEventStreamUrl,
   type InvestorMetrics,
   type StoryResponse,
   type PitchResponse,
+  type ApiOrder,
 } from "@/lib/api";
 
 const TOKEN_KEY = "dreamline-admin-token";
@@ -90,6 +92,12 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshedAt, setRefreshedAt] = useState<number | null>(null);
+  const [activity, setActivity] = useState<
+    Array<{ id: string; at: number; type: string; order: ApiOrder }>
+  >([]);
+  const [liveStatus, setLiveStatus] = useState<"connecting" | "live" | "off">(
+    "off",
+  );
 
   async function loadAll(t: string | null) {
     setLoading(true);
@@ -121,6 +129,57 @@ export default function AdminPage() {
     void loadAll(token);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (needsAuth) {
+      setLiveStatus("off");
+      return;
+    }
+    setLiveStatus("connecting");
+    const es = new EventSource(adminEventStreamUrl(token));
+    es.onopen = () => setLiveStatus("live");
+    es.onerror = () => setLiveStatus("off");
+
+    const onMetrics = (e: MessageEvent) => {
+      try {
+        setMetrics(JSON.parse(e.data));
+        setRefreshedAt(Date.now());
+      } catch {
+        // ignore
+      }
+    };
+    const onOrder = (label: string) => (e: MessageEvent) => {
+      try {
+        const payload = JSON.parse(e.data) as {
+          order: ApiOrder;
+          at: number;
+        };
+        setActivity((prev) =>
+          [
+            {
+              id: `${payload.order.id}-${payload.at}-${label}`,
+              at: payload.at,
+              type: label,
+              order: payload.order,
+            },
+            ...prev,
+          ].slice(0, 12),
+        );
+      } catch {
+        // ignore
+      }
+    };
+
+    es.addEventListener("metrics", onMetrics as EventListener);
+    es.addEventListener("order.created", onOrder("created") as EventListener);
+    es.addEventListener("order.paid", onOrder("paid") as EventListener);
+    es.addEventListener("order.updated", onOrder("updated") as EventListener);
+
+    return () => {
+      es.close();
+      setLiveStatus("off");
+    };
+  }, [token, needsAuth]);
 
   function handleSignIn(e: React.FormEvent) {
     e.preventDefault();
@@ -207,6 +266,31 @@ export default function AdminPage() {
           )}
         </div>
         <div className="flex items-center gap-3">
+          <span
+            className={`inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] ${
+              liveStatus === "live"
+                ? "text-emerald-600"
+                : liveStatus === "connecting"
+                  ? "text-amber-600"
+                  : "text-muted-foreground"
+            }`}
+            title={`Live feed: ${liveStatus}`}
+          >
+            <span
+              className={`inline-block w-2 h-2 rounded-full ${
+                liveStatus === "live"
+                  ? "bg-emerald-500 animate-pulse"
+                  : liveStatus === "connecting"
+                    ? "bg-amber-500"
+                    : "bg-muted-foreground/40"
+              }`}
+            />
+            {liveStatus === "live"
+              ? "Live"
+              : liveStatus === "connecting"
+                ? "Connecting"
+                : "Offline"}
+          </span>
           {refreshedAt && (
             <span className="text-xs text-muted-foreground">
               Updated {new Date(refreshedAt).toLocaleTimeString()}
@@ -319,6 +403,74 @@ export default function AdminPage() {
           </div>
         </>
       )}
+
+      <div className="mt-16">
+        <div className="flex items-end justify-between mb-6">
+          <div>
+            <span className="text-primary uppercase tracking-[0.2em] text-xs font-semibold mb-2 block">
+              Live activity
+            </span>
+            <h2 className="font-serif text-3xl text-foreground">
+              Real-time order feed
+            </h2>
+          </div>
+          <span className="text-xs text-muted-foreground">
+            Streams new orders & M-Pesa confirmations as they happen
+          </span>
+        </div>
+        <div className="border border-border bg-card">
+          {activity.length === 0 ? (
+            <div className="px-8 py-10 text-sm text-muted-foreground text-center">
+              {liveStatus === "live"
+                ? "Waiting for the next order…"
+                : liveStatus === "connecting"
+                  ? "Connecting to live feed…"
+                  : "Live feed offline."}
+            </div>
+          ) : (
+            <ul className="divide-y divide-border">
+              {activity.map((a) => (
+                <li
+                  key={a.id}
+                  className="px-6 py-4 flex flex-wrap items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-4 min-w-0">
+                    <span
+                      className={`text-[10px] uppercase tracking-[0.2em] px-2 py-1 ${
+                        a.type === "paid"
+                          ? "bg-emerald-100 text-emerald-900"
+                          : a.type === "created"
+                            ? "bg-blue-100 text-blue-900"
+                            : "bg-amber-100 text-amber-900"
+                      }`}
+                    >
+                      {a.type}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm truncate">
+                        {a.order.customer.name} · {a.order.items.length} item
+                        {a.order.items.length === 1 ? "" : "s"}
+                      </p>
+                      <p className="text-xs text-muted-foreground font-mono">
+                        #{a.order.id.slice(-8).toUpperCase()} ·{" "}
+                        {a.order.delivery.zoneName}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-serif text-base">
+                      {formatKES(a.order.total)}
+                    </p>
+                    <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                      {new Date(a.at).toLocaleTimeString()}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
 
       {pitch && (
         <div className="mt-16">

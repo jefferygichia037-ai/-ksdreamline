@@ -139,16 +139,43 @@ function adminHeaders(token: string | null): HeadersInit | undefined {
   return token ? { Authorization: `Bearer ${token}` } : undefined;
 }
 
+function bearer(token: string | null): HeadersInit | undefined {
+  return token ? { Authorization: `Bearer ${token}` } : undefined;
+}
+
+export type AuthUser = {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  createdAt: number;
+};
+
+export type AuthResponse = { token: string; user: AuthUser };
+
+export function adminEventStreamUrl(token: string | null): string {
+  const base = `${API_BASE}/admin/events`;
+  return token ? `${base}?token=${encodeURIComponent(token)}` : base;
+}
+
 export const api = {
   getDeliveryZones: () =>
     request<{ zones: DeliveryZone[] }>("/delivery-zones"),
-  createOrder: (input: {
-    customer: { name: string; phone: string; email?: string };
-    delivery: { zoneId: string; address: string; notes?: string };
-    items: ApiOrderItem[];
-    paymentMethod: "mpesa" | "whatsapp";
-    paymentPhone?: string;
-  }) => request<CreateOrderResponse>("/orders", { method: "POST", json: input }),
+  createOrder: (
+    input: {
+      customer: { name: string; phone: string; email?: string };
+      delivery: { zoneId: string; address: string; notes?: string };
+      items: ApiOrderItem[];
+      paymentMethod: "mpesa" | "whatsapp";
+      paymentPhone?: string;
+    },
+    token?: string | null,
+  ) =>
+    request<CreateOrderResponse>("/orders", {
+      method: "POST",
+      json: input,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    }),
   getOrder: (id: string) => request<GetOrderResponse>(`/orders/${id}`),
   getInvestorMetrics: (token: string | null) =>
     request<InvestorMetrics>("/admin/investor-metrics", { headers: adminHeaders(token) }),
@@ -156,4 +183,16 @@ export const api = {
     request<StoryResponse>("/admin/story", { headers: adminHeaders(token) }),
   getPitch: (token: string | null) =>
     request<PitchResponse>("/admin/pitch", { headers: adminHeaders(token) }),
+  signup: (input: {
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+  }) => request<AuthResponse>("/auth/signup", { method: "POST", json: input }),
+  login: (input: { email: string; password: string }) =>
+    request<AuthResponse>("/auth/login", { method: "POST", json: input }),
+  me: (token: string) =>
+    request<{ user: AuthUser }>("/auth/me", { headers: bearer(token) }),
+  myOrders: (token: string) =>
+    request<{ orders: ApiOrder[] }>("/auth/orders", { headers: bearer(token) }),
 };

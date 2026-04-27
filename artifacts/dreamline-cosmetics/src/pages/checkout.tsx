@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useCart } from "@/lib/cart";
+import { useAuth } from "@/lib/auth";
 import { BUSINESS, formatKES, whatsappLink } from "@/lib/business";
 import { api, type DeliveryZone, type ApiOrder } from "@/lib/api";
 
@@ -21,6 +22,7 @@ export default function CheckoutPage() {
   const [, navigate] = useLocation();
   const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
   const { items, subtotal, remove, setQuantity, clear } = useCart();
+  const { user, token } = useAuth();
 
   const [zones, setZones] = useState<DeliveryZone[] | null>(null);
   const [zoneId, setZoneId] = useState<string>("");
@@ -62,6 +64,17 @@ export default function CheckoutPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    setName((prev) => prev || user.name);
+    setEmail((prev) => prev || user.email);
+    if (user.phone) {
+      setPhone((prev) => prev || user.phone!);
+      setPaymentPhone((prev) => prev || user.phone!);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const selectedZone = useMemo(
     () => zones?.find((z) => z.id === zoneId) || null,
@@ -136,27 +149,30 @@ export default function CheckoutPage() {
 
     setStep("processing");
     try {
-      const res = await api.createOrder({
-        customer: {
-          name: name.trim(),
-          phone: phone.trim(),
-          email: email.trim() || undefined,
+      const res = await api.createOrder(
+        {
+          customer: {
+            name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim() || undefined,
+          },
+          delivery: {
+            zoneId,
+            address: address.trim(),
+            notes: notes.trim() || undefined,
+          },
+          items: items.map((it) => ({
+            productId: it.productId,
+            name: it.name,
+            price: it.price,
+            quantity: it.quantity,
+            image: it.image,
+          })),
+          paymentMethod,
+          paymentPhone: paymentPhone.trim() || phone.trim(),
         },
-        delivery: {
-          zoneId,
-          address: address.trim(),
-          notes: notes.trim() || undefined,
-        },
-        items: items.map((it) => ({
-          productId: it.productId,
-          name: it.name,
-          price: it.price,
-          quantity: it.quantity,
-          image: it.image,
-        })),
-        paymentMethod,
-        paymentPhone: paymentPhone.trim() || phone.trim(),
-      });
+        token,
+      );
       setOrder(res.order);
       setWhatsappUrl(res.whatsappUrl);
       setMpesaInfo(res.mpesa);
