@@ -15,9 +15,7 @@ export function BrandStory() {
             className="max-w-md"
           >
             <span className="text-primary uppercase tracking-[0.2em] text-xs font-semibold mb-6 block">Our Philosophy</span>
-            <h2 className="text-4xl md:text-5xl font-serif text-foreground mb-8 leading-tight">
-              Beauty is not a routine. It is a ritual.
-            </h2>
+            <h2 className="text-4xl md:text-5xl font-serif mb-8 leading-tight font-semibold text-[#000000]">Glow Beyond Limits.</h2>
             <div className="space-y-6 text-muted-foreground font-light leading-relaxed">
               <p>
                 We believe that the moments you spend caring for your skin should be deeply sensual, intentional, and transformative. 
